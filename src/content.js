@@ -1,6 +1,6 @@
 {
-  // The card sits in a closed shadow root on its own element: page CSS can't restyle it,
-  // and page scripts can't read it (so a site can't see which words you look up).
+  // The card sits in a closed shadow root on its own element, so page CSS can't restyle it.
+  // That does not hide its text: a page can still find it with window.find() and a selection.
   let host = null;
   let popup = null;
   let requestId = 0;
@@ -42,9 +42,17 @@
     place(x, y);
   }
 
+  // e.target stops at the outer element of a web component, so check the whole path inside it.
+  // A closed root is left out of that path too; there the double-click has just focused the field.
+  function inTextBox(e) {
+    const path = e.composedPath();
+    for (let el = path[0]; el instanceof HTMLElement && (el = chrome.dom.openOrClosedShadowRoot(el)?.activeElement); ) path.push(el);
+    return path.some((n) => n.isContentEditable || n.matches?.("input, textarea"));
+  }
+
   document.addEventListener("dblclick", (e) => {
     // isTrusted: pages can dispatch synthetic dblclicks to drive lookups.
-    if (!e.isTrusted || e.target.isContentEditable || e.target.closest?.("input, textarea")) return;
+    if (!e.isTrusted || inTextBox(e)) return;
     show(window.getSelection().toString(), e.clientX, e.clientY + 12);
   });
 

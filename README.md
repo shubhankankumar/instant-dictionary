@@ -19,7 +19,7 @@ Pages that were already open before you installed it need a refresh before doubl
 There are three ways to look up a word:
 
 1. **Double-click a word.** The card appears just below where you clicked.
-2. **Select some text, right-click, choose See Meaning.** Handy on pages where double-click does something else. It looks up the first word of what you selected.
+2. **Select some text, right-click, choose See Meaning.** Handy on pages where double-click does something else. It looks up the first word of what you selected. It does nothing inside a frame from another site (an embedded comment box, for example), because the card would show that word to the page around it.
 3. **Click the toolbar icon** and type a word into the search box.
 
 If the word has a recorded pronunciation, there's a play button on the card. The card closes when you click anywhere else, scroll, or press Esc.
@@ -44,7 +44,7 @@ Words you've already looked up are cached until you close the browser, so lookin
 
 The lookups happen in the extension's background worker, not on the web page. They go out without cookies and without a referrer, so the dictionary sites can't tell which page you were reading.
 
-The card is drawn inside a closed shadow root. That means the page's own CSS can't mess up how it looks, and more importantly the page's scripts can't read it, so a site can't see which words you looked up. The card's stylesheet is passed in by message instead of being a public extension file, so websites can't probe for it to find out you have the extension installed.
+The card is drawn inside a closed shadow root, so the page's own CSS can't mess up how it looks. It isn't a secret from the page though: a site that goes looking can find the card and read its text. Use the toolbar search box for a lookup the page can't see. The card's stylesheet is passed in by message instead of being a public extension file, so websites can't probe for that file to find out you have the extension installed.
 
 Pages also can't trigger lookups by faking double-clicks. Only real clicks from you count.
 
