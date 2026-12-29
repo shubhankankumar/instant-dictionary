@@ -22,6 +22,9 @@ test("cleanWord", () => {
   assert.equal(cleanWord("123"), "");
   assert.equal(cleanWord("x".repeat(51)), "");
   assert.equal(cleanWord(undefined), "");
+  const start = performance.now();
+  assert.equal(cleanWord("a" + ".".repeat(100_000) + "b"), "");
+  assert.ok(performance.now() - start < 1000, "a huge selection must not stall the worker");
 });
 
 test("stripHtml removes tags and decodes entities", () => {

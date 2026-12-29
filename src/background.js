@@ -10,6 +10,8 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId !== "seeMeaning" || !tab?.id) return;
   const text = (info.selectionText || "").trim().split(/\s+/)[0];
   if (!text) return;
+  // The card is drawn in the top page, which can read it: never show it a word from another site's frame.
+  if (info.frameUrl && new URL(info.frameUrl).origin !== new URL(info.pageUrl).origin) return;
   // Fails on pages without the content script (chrome://, Web Store, tabs opened before install).
   chrome.tabs.sendMessage(tab.id, { type: "show", text }, { frameId: 0 }).catch(() => {});
 });

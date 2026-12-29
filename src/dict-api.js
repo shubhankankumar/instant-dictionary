@@ -26,7 +26,9 @@ const list = (v) => (Array.isArray(v) ? v : []);
 
 // Accepts a word or short phrase of letters, apostrophes, hyphens and single spaces.
 export function cleanWord(raw) {
-  const word = String(raw ?? "")
+  const text = String(raw ?? "");
+  if (text.length > 200) return ""; // never a word, and the trimming below is slow on long runs of symbols
+  const word = text
     .normalize("NFC")
     .toLowerCase()
     .replace(/’/g, "'")
@@ -128,6 +130,7 @@ function fromWiktionary(word, data) {
 async function getJson(url, signal) {
   const res = await fetch(url, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+    cache: "no-store", // the word is in the URL: keep it out of the browser's disk cache
     credentials: "omit",
     referrerPolicy: "no-referrer",
   });
